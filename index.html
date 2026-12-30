@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2c5f4d">
+  <title>পুস্তিকা — পার্সোনাল বুক রিডার</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root{--green:#2c5f4d;--paper:#fffdf8;--ink:#24231f;--muted:#777269;--bg:#f3f1ec;--line:#ded9cf}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:"Hind Siliguri",sans-serif;background:var(--bg);color:var(--ink)}
+    button,input,textarea{font:inherit} button{cursor:pointer}
+    .hidden{display:none!important}
+    header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:#f8f7f3;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+    .logo{width:38px;height:38px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:white}
+    .primary{border:0;border-radius:11px;background:var(--green);color:white;padding:10px 14px;font-weight:600}
+    main{max-width:900px;margin:auto;padding:22px 16px 70px}
+    .toolbar{display:flex;gap:10px;margin-bottom:16px}
+    .search{flex:1;border:1px solid var(--line);border-radius:10px;background:white;padding:10px 12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+    .card{border:1px solid var(--line);background:white;border-radius:15px;padding:15px;box-shadow:0 3px 12px #2520180d;cursor:pointer}
+    .card h3{font-family:"Noto Serif Bengali",serif;margin:0 0 4px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+    .progress{height:5px;background:#ebe8e1;border-radius:99px;margin-top:14px;overflow:hidden}
+    .progress i{height:100%;display:block;background:var(--green);border-radius:99px}
+    .empty{border:1px dashed #c9c2b5;border-radius:14px;text-align:center;padding:48px 20px;color:var(--muted)}
+    .modal{position:fixed;inset:0;background:#17150f66;display:grid;place-items:center;padding:16px;z-index:20}
+    .dialog{width:min(620px,100%);max-height:92vh;overflow:auto;background:white;border-radius:16px;padding:18px}
+    .dialog h2{margin:0 0 14px}
+    .field{display:grid;gap:5px;margin:10px 0}.field input,.field textarea{border:1px solid var(--line);border-radius:9px;padding:10px;background:#faf9f6}
+    .field textarea{min-height:220px;resize:vertical}
+    .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+    .secondary{border:1px solid var(--line);border-radius:10px;background:white;padding:9px 12px}
+    .danger{border:0;border-radius:10px;background:#fae7e4;color:#a52d24;padding:9px 12px}
+    #reader{position:fixed;inset:0;background:#ece8df;z-index:10;display:flex;flex-direction:column}
+    .readerbar{height:56px;background:#fffdf8;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:8px 10px;gap:8px}
+    .readerbar strong{flex:1;text-align:center;font-family:"Noto Serif Bengali",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .iconbtn{border:0;background:transparent;width:38px;height:38px;border-radius:9px;font-size:20px}
+    .mode{border:1px solid var(--line);border-radius:9px;padding:3px}.mode button{border:0;border-radius:7px;background:transparent;padding:5px 8px}.mode .active{background:var(--green);color:white}
+    .stage{flex:1;overflow:auto;padding:24px 14px 88px}
+    .sheet{max-width:720px;min-height:70vh;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:38px 42px;box-shadow:0 8px 28px #26201812}
+    .prose{font-family:"Noto Serif Bengali",serif;font-size:18px;line-height:1.92;text-align:justify}.prose p{margin:0 0 1em}
+    mark{border-radius:3px;padding:1px 2px;cursor:pointer}.hl-yellow{background:#fde68a}.hl-green{background:#86efac}.hl-blue{background:#93c5fd}.hl-pink{background:#fda4af}
+    .bottom{position:absolute;left:0;right:0;bottom:0;height:58px;background:#fffdf8;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 14px}
+    .bottom input{flex:1}.colors{display:flex;gap:7px}.dot{width:24px;height:24px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #ccc}
+    .yellow{background:#facc15}.green{background:#4ade80}.blue{background:#60a5fa}.pink{background:#fb7185}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f1e1c;color:white;padding:9px 16px;border-radius:99px;z-index:40}
+    @media(max-width:600px){.sheet{padding:24px 18px}.prose{font-size:17px}.toolbar{flex-wrap:wrap}.search{flex-basis:100%}}
+  </style>
+</head>
+<body>
+<div id="library">
+  <header><div class="brand"><div class="logo">ব</div>পুস্তিকা</div><button class="primary" id="addBtn">নতুন বই</button></header>
+  <main>
+    <div class="toolbar"><input class="search" id="search" placeholder="বই বা লেখক খুঁজুন"><button class="secondary" id="pdfBtn">PDF যোগ</button></div>
+    <div id="grid" class="grid"></div>
+  </main>
+</div>
+
+<section id="reader" class="hidden">
+  <div class="readerbar"><button class="iconbtn" id="back">‹</button><strong id="readerTitle"></strong><div class="mode"><button id="scrollMode">স্ক্রল</button><button id="slideMode">স্লাইড</button></div></div>
+  <div id="stage" class="stage"><article id="sheet" class="sheet"><div id="content" class="prose"></div></article></div>
+  <div class="bottom"><span id="progressText"></span><input id="range" type="range" min="1" value="1"><div class="colors hidden" id="colors"><button class="dot yellow" data-color="yellow"></button><button class="dot green" data-color="green"></button><button class="dot blue" data-color="blue"></button><button class="dot pink" data-color="pink"></button></div></div>
+</section>
+
+<div id="modal" class="modal hidden" role="dialog">
+  <div class="dialog">
+    <h2 id="modalTitle">নতুন বই</h2>
+    <div class="field"><label>বইয়ের নাম</label><input id="titleInput"></div>
+    <div class="field"><label>লেখক</label><input id="authorInput"></div>
+    <div class="field"><label>বইয়ের লেখা</label><textarea id="textInput" placeholder="বইয়ের লেখা পেস্ট করুন"></textarea></div>
+    <input id="pdfInput" type="file" accept="application/pdf" class="hidden">
+    <div class="actions"><button class="danger hidden" id="deleteBtn">মুছুন</button><button class="secondary" id="cancelBtn">বাতিল</button><button class="primary" id="saveBtn">সংরক্ষণ</button></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const KEY='pustika-pwa-v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"books":[],"last":null}');
+let active=null, editing=null, selection=null, pdfPages=[];
+const $=s=>document.querySelector(s);
+const escape=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(e.timer);e.timer=setTimeout(()=>e.classList.add('hidden'),2200)}
+function pages(book){
+  if(book.pdfPages?.length)return book.pdfPages;
+  const text=(book.text||'').trim(), chunks=text.split(/\n\n+/).filter(Boolean);
+  if(!chunks.length)return [''];
+  const out=[];let part='';
+  for(const c of chunks){if((part+'\n\n'+c).length>1800&&part){out.push(part);part=c}else part=part?part+'\n\n'+c:c}
+  if(part)out.push(part);return out;
+}
+function pct(book){
+  const n=pages(book).length||1;return Math.round(((book.page||0)+1)/n*100);
+}
+function render(){
+  const q=$('#search').value.trim().toLower();
+  const list=state.books.filter(b=>(b.title+' '+b.author).toLower().includes(q));
+  $('#grid').innerHTML=list.length?list.map(b=>`<article class="card" data-id="${b.id}"><h3>${escape(b.title)}</h3><p>${escape(b.author||'অজ্ঞাত লেখক')}</p><div class="progress"><i style="width:${pct(b)}%"></i></div><p style="margin-top:8px">${pct(b)}% পড়া হয়েছে</p></article>`).join(''):'<div class="empty">এখনো কোনো বই যোগ করা হয়নি। “নতুন বই” থেকে শুরু করুন।</div>';
+  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>open(c.dataset.id));
+}
+function open(id){
+  active=state.books.find(b=>b.id===id);if(!active)return;
+  state.last=id;active.last=Date.now();save();
+  $('#library').classList.add('hidden');$('#reader').classList.remove('hidden');
+  $('#readerTitle').textContent=active.title;active.mode=active.mode||'scroll';setMode(active.mode);renderReader();
+}
+function close(){save();$('#reader').classList.add('hidden');$('#library').classList.remove('hidden');active=null;render()}
+function renderReader(){
+  if(!active)return;
+  const ps=pages(active), n=ps.length, i=Math.max(0,Math.min(n-1,active.page||0));
+  $('#range').max=n;$('#range').value=i+1;$('#progressText').textContent=`পৃষ্ঠা ${i+1}/${n}`;
+  const stage=$('#stage');
+  if(active.mode==='slide'){
+    const p=ps[i];
+    if(p?.startsWith('data:image')){$('#content').innerHTML=`<img src="${p}" style="max-width:100%;display:block;margin:auto">`}
+    else $('#content').innerHTML=(p||'').split(/\n\n+/).map(x=>`<p>${escape(x)}</p>`).join('');
+  }else{
+    $('#content').innerHTML=ps.map((p,idx)=>p?.startsWith('data:image')?`<div style="margin:18px 0"><img src="${p}" style="max-width:100%"></div>`:(p||'').split(/\n\n+/).map(x=>`<p>${escape(x)}</p>`).join('')).join('<hr>');
+  }
+  stage.scrollTop=active.mode==='scroll'?(active.scroll||0):0;
+  $('#colors').classList.remove('hidden');
+}
+function setMode(m){
+  if(!active)return;active.mode=m;
+  $('#scrollMode').classList.toggle('active',m==='scroll');$('#slideMode').classList.toggle('active',m==='slide');save();renderReader();
+}
+$('#scrollMode').onclick=()=>setMode('scroll');$('#slideMode').onclick=()=>setMode('slide');$('#back').onclick=close;
+$('#stage').onscroll=()=>{if(active?.mode==='scroll'){active.scroll=$('#stage').scrollTop;save()}};
+$('#range').oninput=e=>{if(!active)return;active.page=+e.target.value-1;save();renderReader()};
+$('#search').oninput=render;
+
+function openModal(b){
+  editing=b?.id||null;$('#modalTitle').textContent=b?'বই এডিট করুন':'নতুন বই';
+  $('#titleInput').value=b?.title||'';$('#authorInput').value=b?.author||'';$('#textInput').value=b?.text||'';
+  $('#deleteBtn').classList.toggle('hidden',!b);$('#modal').classList.remove('hidden');$('#titleInput').focus();
+}
+$('#addBtn').onclick=()=>openModal(null);$('#cancelBtn').onclick=()=>$('#modal').classList.add('hidden');
+$('#deleteBtn').onclick=()=>{if(editing&&confirm('এই বইটি মুছে ফেলবেন?')){state.books=state.books.filter(b=>b.id!==editing);save();$('#modal').classList.add('hidden');render();toast('বই মুছে ফেলা হয়েছে')}};
+$('#saveBtn').onclick=()=>{
+  const title=$('#titleInput').value.trim();if(!title)return toast('বইয়ের নাম লিখুন');
+  const text=$('#textInput').value.trim();
+  if(editing){const b=state.books.find(x=>x.id===editing);Object.assign(b,{title,author:$('#authorInput').value.trim(),text,pdfPages:pdfPages.length?pdfPages:b.pdfPages||[]})}
+  else state.books.unshift({id:Date.now().toString(36),title,author:$('#authorInput').value.trim(),text,pdfPages:pdfPages.length?pdfPages:[],page:0,scroll:0,mode:'scroll',highlights:[]});
+  pdfPages=[];save();$('#modal').classList.add('hidden');render();toast('বই সংরক্ষিত হয়েছে');
+};
+
+$('#pdfBtn').onclick=()=>{$('#pdfInput').click()};
+$('#pdfInput').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;if(!window.pdfjsLib)return toast('PDF লাইব্রেরি লোড হয়নি');
+  toast('PDF প্রক্রিয়া হচ্ছে...');
+  const pdf=await pdfjsLib.getDocument(await f.arrayBuffer()).promise;pdfPages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i),vp=page.getViewport({scale:1.25}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:ctx,viewport:vp}).promise;
+    pdfPages.push(canvas.toDataURL('image/jpeg',.82));
+  }
+  $('#titleInput').value=f.name.replace(/\.pdf$/i,'');$('#textInput').value=`${pdf.numPages}টি পৃষ্ঠা ইমেজ হিসেবে যোগ হয়েছে`;
+  openModal(null);toast('PDF পৃষ্ঠা প্রস্তুত');
+};
+
+document.onmouseup=()=>{
+  if(!active)return;
+  const s=getSelection(),text=s.toString().trim();if(!text)return;
+  selection=text;$('#colors').classList.remove('hidden');
+};
+document.querySelectorAll('.dot').forEach(d=>d.onclick=()=>{
+  if(!selection)return;const color=d.dataset.color;
+  const newText=$('#content').innerHTML.replace(new RegExp(selection.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),`<mark class="hl-${color}">${escape(selection)}</mark>`);
+  $('#content').innerHTML=newText;selection=null;toast('হাইলাইট যোগ হয়েছে');
+});
+$('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(c.dataset.id)};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close()});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js');
+render();
+</script>
+</body>
+</html>
